@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Cross-Border Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Same family as the other Payments, Decoded tools: route chooser, step rail, one headline answer, a ledger of what has happened so far. */
+:root {
+  --bg: #f2f5f3; --surface: #ffffff; --ink: #16211c; --muted: #56645d; --rule: #d5ddd8;
+  --accent: #1d5e48; --accent-soft: #e2efe9; --bad: #a3402c; --bad-soft: #f7e6e1; --good: #1d6b3f; --good-soft: #e1f1e6; --warn: #8a6100; --warn-soft: #f6edd6;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1613; --surface: #17211d; --ink: #e6eeea; --muted: #9aaba3; --rule: #2b3833;
+    --accent: #6cc3a0; --accent-soft: #1d3329; --bad: #ef8f78; --bad-soft: #3a211b; --good: #79cf98; --good-soft: #1b3324; --warn: #e2b555; --warn-soft: #3a2f16; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1613; --surface: #17211d; --ink: #e6eeea; --muted: #9aaba3; --rule: #2b3833;
+  --accent: #6cc3a0; --accent-soft: #1d3329; --bad: #ef8f78; --bad-soft: #3a211b; --good: #79cf98; --good-soft: #1b3324; --warn: #e2b555; --warn-soft: #3a2f16; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.sitenav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.sitenav a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.sitenav a:hover { text-decoration: underline; }
+.sitenav .home .full { color: var(--ink); }
+.sitenav .other { color: var(--muted); font-weight: 500; }
+.sitenav .other b { color: var(--accent); font-weight: 600; }
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 4.4vw, 40px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 66ch; margin: 0; }
+
+.chooser { display: flex; flex-wrap: wrap; gap: 8px; }
+.chooser button { font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; cursor: pointer; min-height: 40px; }
+.chooser button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.intro { color: var(--muted); margin: 0; max-width: 72ch; }
+
+.rail-wrap { overflow-x: auto; scrollbar-width: none; position: relative; }
+.rail-wrap::-webkit-scrollbar { display: none; }
+.rail { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); position: relative; }
+.rail::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: var(--rule); }
+.rail button { position: relative; background: none; border: 0; padding: 0 6px 0 0; text-align: left; cursor: pointer; font: inherit; color: var(--muted); display: flex; flex-direction: column; gap: 4px; min-width: 0; width: 100%; }
+.rail .dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--rule); background: var(--bg); display: grid; place-items: center; font-family: var(--font-num); font-size: 12px; color: var(--muted); }
+.rail button.done .dot { border-color: var(--accent); color: var(--accent); }
+.rail button.current .dot { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.rail .rt { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.rail .rw { font-size: 12px; color: var(--muted); }
+.rail button:not(.current):not(.done) .rt { color: var(--muted); font-weight: 500; }
+
+.where { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; align-items: start; scroll-margin-top: 12px; }
+.where .label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.where .answer { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 26px); line-height: 1.3; margin: 4px 0 0; text-wrap: balance; }
+.where .detail { color: var(--muted); margin: 8px 0 0; max-width: 72ch; }
+.where .clock { font-family: var(--font-num); font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+
+.ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile .k { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.tile .v { font-family: var(--font-num); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile .s { font-size: 13px; color: var(--muted); }
+.tile.hi { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tile .chg { font-family: var(--font-num); font-size: 12px; padding: 1px 7px; border-radius: 5px; align-self: flex-start; }
+.chg.down { background: var(--bad-soft); color: var(--bad); }
+.chg.info { background: var(--warn-soft); color: var(--warn); }
+
+.compare { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px; }
+.compare h2 { margin: 0 0 10px; font-size: 16px; }
+.compare table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.compare th, .compare td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.compare th { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.compare td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.compare .note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.controls button { font: inherit; font-weight: 600; font-size: 14px; border-radius: 8px; padding: 10px 18px; cursor: pointer; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.controls button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.controls button:disabled { opacity: .45; cursor: default; }
+.controls .hint { color: var(--muted); font-size: 13px; }
+.swipe-hint { display: none; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 14px; }
+footer a { color: inherit; }
+
+@media (max-width: 820px) { .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .rail { grid-template-columns: repeat(var(--n, 5), 104px); padding-bottom: 6px; }
+  .where { grid-template-columns: minmax(0, 1fr); }
+  .where .clock { justify-self: start; }
+  .chooser { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
+  .chooser button { flex: 0 0 auto; min-height: 44px; }
+  .controls { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--rule); box-shadow: 0 -6px 16px rgba(0,0,0,.06); }
+  .controls .hint { display: none; }
+  .controls button { min-height: 48px; padding: 10px 14px; }
+  .controls #prev, .controls #next { flex: 1; }
+  .swipe-hint { display: block; text-align: center; font-size: 12px; color: var(--muted); margin: -8px 0 0; }
+  .tile .v { font-size: 17px; }
+  h1 { font-size: 28px; }
+}
+@media (max-width: 480px) { .sitenav .home .full, .sitenav .other .lbl { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="sitenav" aria-label="Site">
+    <a class="home" href="https://araut15.github.io/">←&nbsp;<span class="short">Home</span><span class="full">&nbsp;· Payments, Decoded</span></a>
+    <a class="other" href="https://araut15.github.io/Follow-the-Money/"><span class="lbl">Next tool:&nbsp;</span><b>Follow the Money →</b></a>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Payments, Decoded · Interactive</div>
+    <h1>Send $1,000 from Dallas to Mumbai</h1>
+    <p class="lede">Pick a route, then follow the money hop by hop. Watch the fees, the exchange rate and the clock, and see how many rupees actually arrive.</p>
+  </header>
+
+  <div class="chooser" role="group" aria-label="Choose a route" id="chooser"></div>
+  <p class="intro" id="intro"></p>
+
+  <div class="rail-wrap"><div class="rail" id="rail" role="list"></div></div>
+
+  <section class="where" aria-live="polite">
+    <div>
+      <div class="label">Where is Priya's money now?</div>
+      <p class="answer" id="answer"></p>
+      <p class="detail" id="detail"></p>
+    </div>
+    <div class="clock" id="clock"></div>
+  </section>
+
+  <div class="ledger" id="ledger"></div>
+
+  <section class="compare" id="compare" hidden>
+    <h2>The two routes side by side</h2>
+    <table>
+      <thead><tr><th></th><th>Bank wire</th><th>Transfer app</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table>
+    <p class="note">Cost is measured against the mid-market rate: what Priya paid in total, compared with the rupees her parents received. Example numbers only.</p>
+  </section>
+
+  <p class="swipe-hint">Swipe left or right to move between steps</p>
+  <div class="controls">
+    <button type="button" id="prev">Back</button>
+    <button type="button" id="next" class="primary">Next step</button>
+    <button type="button" id="restart">Start over</button>
+    <span class="hint">Tip: use the ← and → keys.</span>
+  </div>
+
+  <footer>
+    <span>Example fees, rates and times. Real ones vary by provider, route and day.</span>
+    <span><a href="https://araut15.github.io/">Payments, Decoded home</a> · © 2026 Ankit</span>
+  </footer>
+</div>
+
+<script>
+const MID = 85.00;            // example mid-market rate, rupees per dollar
+const usd = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const rate = r => "₹" + r.toFixed(2) + " per $";
+
+// Each step: what's paid so far, fees so far (USD), rate applied (or null), dollars still travelling, rupees delivered, clock
+const R = {
+  wire: {
+    label: "Bank wire (correspondent chain)",
+    intro: "Priya sends an international wire from her bank. It travels through a correspondent bank before reaching India.",
+    steps: [
+      { t: "Priya pays", when: "0 min",
+        answer: "Out of Priya's account: $1,000 plus a $40 sending fee.",
+        detail: "Her bank chose to share fees, so the recipient side may also pay. The fee is shown upfront; the exchange rate isn't applied yet.",
+        paid: 1040, fees: 40, travelling: 1000, rateUsed: null, inr: 0, feeNote: "+$40 sending fee" },
+      { t: "Screening", when: "~30 min",
+        answer: "Still at Priya's bank, being screened.",
+        detail: "Her bank checks the payment against sanctions lists, then sends a SWIFT message to its correspondent. A partial name match here could stop it for hours or days.",
+        paid: 1040, fees: 40, travelling: 1000, rateUsed: null, inr: 0 },
+      { t: "Correspondent", when: "~2 hours",
+        answer: "At a big U.S. bank, which takes $15 and converts to rupees.",
+        detail: "The correspondent deducts its fee from the payment itself, then converts the remaining $985 at a rate about 2.5% below mid-market. This markup is the fee most people never see.",
+        paid: 1040, fees: 55, travelling: 985, rateUsed: MID * 0.975, inr: 985 * MID * 0.975, feeNote: "−$15 deducted", rateNote: "2.5% below mid-market" },
+      { t: "Bank in India", when: "~5 hours",
+        answer: "Rupees have reached a bank in India.",
+        detail: "The correspondent's rupee account in India is debited and the payment is passed on through India's domestic system. If it arrives after local cut-off time, it waits for the next business day.",
+        paid: 1040, fees: 55, travelling: 0, rateUsed: MID * 0.975, inr: 985 * MID * 0.975 },
+      { t: "Parents' bank", when: "Same day to 3 days",
+        answer: "Credited to her parents' account in Mumbai.",
+        detail: "Their bank checks the details, sometimes confirming them with the customer, and credits the rupees. This last mile is where most delays happen.",
+        paid: 1040, fees: 55, travelling: 0, rateUsed: MID * 0.975, inr: 985 * MID * 0.975, done: true }
+    ]
+  },
+  app: {
+    label: "Money transfer app",
+    intro: "Priya uses a money transfer app. It collects dollars in the U.S. and pays out rupees it already holds in India.",
+    steps: [
+      { t: "Priya pays", when: "0 min",
+        answer: "Out of Priya's account: $1,000 plus a $7 fee, with the rate shown upfront.",
+        detail: "Before she pays, the app shows the fee, the exchange rate and exactly how many rupees will arrive, as U.S. rules require.",
+        paid: 1007, fees: 7, travelling: 1000, rateUsed: MID * 0.995, inr: 0, feeNote: "+$7 fee", rateNote: "0.5% below mid-market" },
+      { t: "App's U.S. account", when: "~1 min",
+        answer: "In the app's U.S. account, mixed with other senders' dollars.",
+        detail: "Priya paid by debit card, so the app knows the money is coming. It screens the payment, then tells its Indian side to pay out.",
+        paid: 1007, fees: 7, travelling: 1000, rateUsed: MID * 0.995, inr: 0 },
+      { t: "Paid in India", when: "~5 min",
+        answer: "Paid from the app's own rupee account in India.",
+        detail: "The app sends rupees from money it already holds in India, over India's instant domestic payment system. No dollars cross the border for this payment.",
+        paid: 1007, fees: 7, travelling: 0, rateUsed: MID * 0.995, inr: 1000 * MID * 0.995 },
+      { t: "Parents' bank", when: "Minutes",
+        answer: "Credited to her parents' account, usually within minutes.",
+        detail: "Separately, the app moves money between its own U.S. and Indian accounts in bulk to keep both pools topped up.",
+        paid: 1007, fees: 7, travelling: 0, rateUsed: MID * 0.995, inr: 1000 * MID * 0.995, done: true }
+    ]
+  }
+};
+const order = ["wire", "app"];
+let cur = "wire", step = 0;
+const $ = id => document.getElementById(id);
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finalOf = k => R[k].steps.at(-1);
+const costPct = s => { const fair = s.paid * MID; return (fair - s.inr) / fair * 100; };
+
+function buildChooser() {
+  const c = $("chooser"); c.innerHTML = "";
+  order.forEach(k => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = R[k].label;
+    b.setAttribute("aria-pressed", k === cur ? "true" : "false");
+    b.addEventListener("click", () => pick(k)); c.appendChild(b);
+  });
+}
+function buildRail() {
+  const r = $("rail"), steps = R[cur].steps; r.style.setProperty("--n", steps.length); r.innerHTML = "";
+  steps.forEach((st, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.id = "rail-" + i; b.setAttribute("role", "listitem");
+    b.innerHTML = '<span class="dot">' + (i + 1) + '</span><span class="rt"></span><span class="rw"></span>';
+    b.querySelector(".rt").textContent = st.t; b.querySelector(".rw").textContent = st.when;
+    b.addEventListener("click", () => { step = i; render(); }); r.appendChild(b);
+  });
+}
+function tile(k, v, s, hi, chg, chgCls) {
+  const d = document.createElement("div"); d.className = "tile" + (hi ? " hi" : "");
+  const a = document.createElement("span"); a.className = "k"; a.textContent = k; d.appendChild(a);
+  const b = document.createElement("span"); b.className = "v"; b.textContent = v; d.appendChild(b);
+  if (chg) { const c = document.createElement("span"); c.className = "chg " + (chgCls || "down"); c.textContent = chg; d.appendChild(c); }
+  if (s) { const e = document.createElement("span"); e.className = "s"; e.textContent = s; d.appendChild(e); }
+  return d;
+}
+function pick(k) { cur = k; step = 0; try { history.replaceState(null, "", "#" + k); } catch (e) {} buildChooser(); buildRail(); render(); }
+function render() {
+  const sc = R[cur], st = sc.steps[step];
+  $("intro").textContent = sc.intro;
+  $("answer").textContent = st.answer; $("detail").textContent = st.detail; $("clock").textContent = st.when;
+  sc.steps.forEach((_, i) => { const b = $("rail-" + i); b.classList.toggle("current", i === step); b.classList.toggle("done", i < step); b.setAttribute("aria-current", i === step ? "step" : "false"); });
+  const L = $("ledger"); L.innerHTML = "";
+  L.appendChild(tile("Priya paid", usd(st.paid), "including fees", false));
+  L.appendChild(tile("Fees so far", usd(st.fees), st.travelling ? usd(st.travelling) + " still travelling" : "no dollars left in transit", !!st.feeNote, st.feeNote));
+  L.appendChild(tile("Exchange rate", st.rateUsed ? rate(st.rateUsed) : "Not yet", "mid-market: " + rate(MID), !!st.rateNote, st.rateNote, "info"));
+  L.appendChild(tile("Parents receive", st.inr ? inr(st.inr) : "—", st.done ? "credited to their account" : (st.inr ? "on the way" : "nothing yet"), !!st.done));
+  const cmp = $("compare");
+  if (st.done) {
+    cmp.hidden = false;
+    const w = finalOf("wire"), a = finalOf("app"), tb = $("cmp"); tb.innerHTML = "";
+    [["Priya paid", usd(w.paid), usd(a.paid)], ["Parents received", inr(w.inr), inr(a.inr)], ["Total cost vs. mid-market", costPct(w).toFixed(1) + "%", costPct(a).toFixed(1) + "%"], ["Time to arrive", w.when, a.when]].forEach(row => {
+      const tr = document.createElement("tr");
+      row.forEach((c, i) => { const td = document.createElement(i ? "td" : "th"); if (i) td.className = "n"; td.textContent = c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+  } else cmp.hidden = true;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === sc.steps.length - 1;
+  $("next").textContent = step === sc.steps.length - 1 ? "Done" : "Next step";
+}
+$("prev").addEventListener("click", () => { if (step > 0) { step--; render(); after(); } });
+$("next").addEventListener("click", () => { if (step < R[cur].steps.length - 1) { step++; render(); after(); } });
+$("restart").addEventListener("click", () => { step = 0; render(); after(); });
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight") $("next").click(); if (e.key === "ArrowLeft") $("prev").click(); });
+function after() {
+  const wrap = document.querySelector(".rail-wrap"), c = document.querySelector(".rail button.current");
+  if (wrap && c && wrap.scrollWidth > wrap.clientWidth) wrap.scrollTo({ left: c.offsetLeft - wrap.clientWidth / 2 + c.offsetWidth / 2, behavior: reduce ? "auto" : "smooth" });
+  if (window.innerWidth <= 640) { const w = document.querySelector(".where"), top = w.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.35) w.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }); }
+}
+let x0 = null, y0 = null;
+document.addEventListener("touchstart", e => { if (e.target.closest && e.target.closest(".rail-wrap, .chooser, .controls, a, table")) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+document.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return; const b = $(dx < 0 ? "next" : "prev"); if (b && !b.disabled) b.click(); }, { passive: true });
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (R[h] && h !== cur) pick(h); });
+const h0 = (location.hash || "").slice(1); pick(R[h0] ? h0 : "wire");
+</script>
+</body>
+</html>

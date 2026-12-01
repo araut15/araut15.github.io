@@ -182,6 +182,13 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--rule)
         <div class="meta">Goes with: ISO 8583 vs. ISO 20022</div>
         <div class="go">Open the decoder →</div>
       </a>
+      <a class="feature" href="/cross-border-tracker/">
+        <span class="tag">Interactive</span>
+        <h3>Cross-Border Tracker</h3>
+        <p>Send $1,000 from Dallas to Mumbai by bank wire or money transfer app, and watch the fees, the exchange rate and the clock hop by hop.</p>
+        <div class="meta">Goes with: Why Does Sending Money Abroad Still Take Days?</div>
+        <div class="go">Open the tracker →</div>
+      </a>
     </div>
   </section>
 
@@ -237,16 +244,19 @@ const ART = {
   whose: "Credit, Debit and Prepaid: Whose Money Is It?",
   tap: "Tap to Pay: Digital Wallets and Tokens",
   isoart: "ISO 8583 vs. ISO 20022",
+  xb: "Why Does Sending Money Abroad Still Take Days?",
   about: "About this site"
 };
 const TOOLS = {
   ftm: { name: "Follow the Money", href: "/Follow-the-Money/" },
   tok: { name: "Token Explorer", href: "/token-explorer/" },
-  dec: { name: "Message Decoder", href: "/message-decoder/" }
+  dec: { name: "Message Decoder", href: "/message-decoder/" },
+  xbt: { name: "Cross-Border Tracker", href: "/cross-border-tracker/" }
 };
 const TOOL_FOR = { cdp: "ftm", debit: "ftm", holds: "ftm", fbo: "ftm", synapse: "ftm", funding: "ftm", jit: "ftm", virtual: "ftm",
   token: "tok", tapflow: "tok", stolen: "tok", lostphone: "tok", networktoken: "tok",
-  iso: "dec", iso8583: "dec", isomsgs: "dec", mxmt: "dec", isofaster: "dec", cardsiso: "dec" };
+  iso: "dec", iso8583: "dec", isomsgs: "dec", mxmt: "dec", isofaster: "dec", cardsiso: "dec",
+  xbslow: "xbt", xbfees: "xbt", xbapps: "xbt", nostro: "xbt", xbtrack: "xbt" };
 const KB = [
   // ---- Payments 101 ----
   { id: "blocks", art: "p101", q: "What are the building blocks of every payment?",
@@ -446,6 +456,28 @@ const KB = [
     a: ["Not soon. ISO 20022 does define card messages, used in parts of Europe, but the big networks' authorizations still run on ISO 8583: it's tiny and fast, the issuer already knows who owns the card, and terminals, ATMs and processors worldwide are built on it.", "What's happening instead is translation at the edges: payment companies offer modern web APIs and convert to ISO 8583 when talking to the networks."],
     rel: ["iso8583", "iso", "isofaster"] },
 
+  // ---- Cross-border ----
+  { id: "xbslow", art: "xb", q: "Why does sending money abroad take days?",
+    k: ["abroad", "international transfer", "international payment", "cross border", "cross-border", "overseas", "send money to india", "take days", "why so slow", "remittance"],
+    a: ["Usually not because of SWIFT, whose messages arrive in seconds. SWIFT's data shows 90% of cross-border payments reach the recipient's bank within an hour, but only 43% are credited to the customer within that hour.", "The slow part is the last mile: compliance checks, time zones and cut-off times, receiving banks that work in batches, and wrong or missing details that need a query back along the chain."],
+    rel: ["xbfees", "xbapps", "xbtrack"] },
+  { id: "xbfees", art: "xb", q: "Why does less money arrive than I sent abroad?",
+    k: ["arrive short", "less money", "fees abroad", "hidden fee", "exchange rate", "mid-market", "markup", "fx"],
+    a: ["Fees can come from up to four places: the sending fee, a markup on the exchange rate, deductions by banks along the chain, and a receiving fee. The exchange rate markup is often the biggest and the least visible.", "Compare the amount the recipient will actually get, and check the rate against the mid-market rate. The World Bank puts the global average cost of a remittance at about 6.4%."],
+    rel: ["xbapps", "xbslow", "nostro"] },
+  { id: "xbapps", art: "xb", q: "Why are apps like Wise or Remitly cheaper?",
+    k: ["wise", "remitly", "western union", "transfer app", "money transfer operator", "cheaper abroad"],
+    a: ["For each payment, they usually don't send money across the border at all. Priya pays into the app's U.S. account, and the app pays her parents from rupees it already holds in India, often over India's instant system.", "The app moves money between its own accounts in bulk, which avoids most of the correspondent chain and its fees."],
+    rel: ["xbfees", "xbslow", "nostro"] },
+  { id: "nostro", art: "xb", q: "What are nostro and vostro accounts?",
+    k: ["nostro", "vostro", "correspondent", "correspondent bank", "correspondent banking", "intermediary bank"],
+    a: ["Banks hold accounts at each other so they can pay in other countries' currencies. That's correspondent banking. A nostro (\"ours\") is your bank's money held at a bank abroad; a vostro (\"yours\") is the same account seen from the bank that holds it.", "Money never really crosses the border. Payments move by changing balances in these accounts, and SWIFT messages carry the instructions."],
+    rel: ["swift", "xbslow", "xbfees"] },
+  { id: "xbtrack", art: "xb", q: "Can I track an international payment?",
+    k: ["track", "tracking", "track my", "track my international payment", "track an international payment", "gpi", "uetr", "where is my money", "missing payment"],
+    a: ["Often, yes. Since 2017, SWIFT gpi has given payments a UETR, a unique tracking number that each bank updates as the payment moves, like a parcel tracker. Ask your bank for it if the app doesn't show it.", "Most money transfer apps also show live status. SWIFT's newer payments scheme adds fees shown upfront and the full amount delivered."],
+    rel: ["xbslow", "swift", "xbapps"] },
+
   // ---- About ----
   { id: "about", art: "about", q: "Who writes Payments, Decoded?",
     k: ["who are you", "who wrote", "author", "ankit", "about", "who is this"],
@@ -453,11 +485,11 @@ const KB = [
     rel: ["topics", "blocks", "cdp"] },
   { id: "tools", art: "about", q: "What interactive tools do you have?",
     k: ["tools", "tool", "explorer", "explorers", "interactive", "simulator", "follow the money", "token explorer", "demo", "play"],
-    a: ["Three so far. Follow the Money walks one $50 purchase through credit, debit, prepaid, corporate and virtual cards and shows where the money sits at each step. The Token Explorer lets you add a card to a phone, tap to pay, try to steal the token and lose your phone, showing who can see your real card number. The Message Decoder lets you tap through a card message and a bank message line by line.", "You'll find both under \"Try the tools\" on this page."],
+    a: ["Four so far. Follow the Money walks one $50 purchase through credit, debit, prepaid, corporate and virtual cards and shows where the money sits at each step. The Token Explorer lets you add a card to a phone, tap to pay, try to steal the token and lose your phone, showing who can see your real card number. The Message Decoder lets you tap through a card message and a bank message line by line. The Cross-Border Tracker sends $1,000 from Dallas to Mumbai by bank wire or transfer app and compares the fees and timing.", "You'll find them all under \"Try the tools\" on this page."],
     rel: ["fbo", "token", "funding"] },
   { id: "topics", art: "about", q: "What can I ask you?",
     k: ["help", "what can you do", "what can i ask", "topics", "hello", "hi", "hey", "articles", "list"],
-    a: ["I answer from five articles: Payments 101 (cards, checks, ACH, wires, RTP and FedNow, Zelle, SWIFT), Cards, End to End (who's involved, authorization to funding, fees, 3-D Secure, chargebacks), Credit, Debit and Prepaid (whose money it is, pooled accounts, Synapse, funding models), Tap to Pay (wallets and tokens) and ISO 8583 vs. ISO 20022 (the two languages of payment messages).", "There are also three interactive tools on this page: Follow the Money, the Token Explorer and the Message Decoder. Try one of the questions below, or type your own."],
+    a: ["I answer from six articles: Payments 101 (cards, checks, ACH, wires, RTP and FedNow, Zelle, SWIFT), Cards, End to End (who's involved, authorization to funding, fees, 3-D Secure, chargebacks), Credit, Debit and Prepaid (whose money it is, pooled accounts, Synapse, funding models), Tap to Pay (wallets and tokens) ISO 8583 vs. ISO 20022 (the two languages of payment messages) and Why Does Sending Money Abroad Still Take Days? (correspondent banks, fees, SWIFT and transfer apps).", "There are also four interactive tools on this page: Follow the Money, the Token Explorer, the Message Decoder and the Cross-Border Tracker. Try one of the questions below, or type your own."],
     rel: ["blocks", "lifecycle", "tools"] }
 ];
 
