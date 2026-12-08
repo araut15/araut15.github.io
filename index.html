@@ -247,6 +247,7 @@ const ART = {
   tap: "Tap to Pay: Digital Wallets and Tokens",
   isoart: "ISO 8583 vs. ISO 20022",
   xb: "Why Does Sending Money Abroad Still Take Days?",
+  ip: "Instant Payments: Why Can India Pay in Seconds When the U.S. Still Waits?",
   about: "About this site"
 };
 const TOOLS = {
@@ -308,7 +309,7 @@ const KB = [
   { id: "upi", art: "p101", q: "How do UPI and Pix compare to U.S. instant payments?",
     k: ["upi", "pix", "india", "brazil", "qr code", "rest of the world"],
     a: ["The U.S. is late to instant payments. India's UPI (2016) and Brazil's Pix (2020), both backed by public authorities, made instant payments an everyday habit by letting people pay with a phone number or QR code for free."],
-    rel: ["instant", "zelle", "swift"] },
+    rel: ["ipadopt", "instant", "ipwhat"] },
   { id: "compare", art: "p101", q: "Which payment method is fastest or cheapest?",
     k: ["fastest", "cheapest", "compare", "comparison", "best payment method", "which is best", "side by side", "speed", "cost"],
     a: ["No single method is best. Instant rails (RTP, FedNow) and Zelle arrive in seconds but are final. Cards approve in seconds, settle in 1–2 days and can be disputed. ACH costs pennies but takes until the next business day, or hours with Same Day ACH. Wires take minutes on business days and are final. SWIFT cross-border transfers can take hours to days and usually cost the most.", "Each trades off speed, cost and protection differently, which is why they all still exist."],
@@ -480,6 +481,28 @@ const KB = [
     a: ["Often, yes. Since 2017, SWIFT gpi has given payments a UETR, a unique tracking number that each bank updates as the payment moves, like a parcel tracker. Ask your bank for it if the app doesn't show it.", "Most money transfer apps also show live status. SWIFT's newer payments scheme adds fees shown upfront and the full amount delivered."],
     rel: ["xbslow", "swift", "xbapps"] },
 
+  // ---- Instant payments ----
+  { id: "ipwhat", art: "ip", q: "What makes a payment truly instant?",
+    k: ["truly instant", "really instant", "what makes a payment instant", "instant mean", "finality", "final payment", "push payment", "irreversible"],
+    a: ["Three things have to be true: the money reaches the recipient's account within seconds, it works at any hour on any day, and it can't be pulled back once accepted. Both sides also get a confirmation.", "Some services only feel instant. A card payment is approved in seconds but the shop is paid a day or two later, and Zelle shows money right away while the banks settle afterwards."],
+    rel: ["instant", "ipadopt", "ipscam"] },
+  { id: "ipadopt", art: "ip", q: "Why did India and Brazil take off with instant payments while the U.S. moved slowly?",
+    k: ["why is the us slow", "why is the us behind", "us behind", "slow adoption", "adoption", "why india", "why brazil", "faster than the us", "take off", "catching up"],
+    a: ["In India and Brazil, a public body pushed one free, simple system that every bank had to join, and many people had bank accounts but no credit card, so UPI and Pix were their first easy digital payment. Shops also pay little or nothing to accept them.", "In the U.S., cards, Zelle and Venmo already felt good enough, and each of roughly 9,000 banks and credit unions decides for itself whether to join FedNow or RTP. As of early 2026, about a fifth had joined FedNow."],
+    rel: ["upi", "ipbanks", "ipcards"] },
+  { id: "ipbanks", art: "ip", q: "Why do banks and governments care about instant payments?",
+    k: ["benefits", "economy", "economic", "financial inclusion", "inclusion", "why banks", "governments care", "less cash", "small business"],
+    a: ["Banks get new business payments (payroll, insurance claims, refunds), request-to-pay services and a way to keep customers, at the cost of running 24/7, more scam risk and some lost fees.", "Countries get less cash to handle, faster payment for small businesses and more people in the banking system. In Brazil, cash fell from 42% of transactions in 2020 to 22% in 2023 as Pix took off, and an estimated 50 million people made their first digital payment."],
+    rel: ["ipadopt", "upi", "ipcards"] },
+  { id: "ipscam", art: "ip", q: "What happens if I'm scammed or send an instant payment to the wrong person?",
+    k: ["scammed", "scam", "app fraud", "authorized push payment", "wrong person", "sent by mistake", "reimburse", "refund instant", "get my money back"],
+    a: ["Instant payments are final, so your bank can't simply reverse one. In a common scam, called authorized push payment fraud, someone tricks you into sending the money yourself. The UK now requires banks to reimburse most victims up to £85,000, and Brazil built a way into Pix to freeze and return money from scam accounts. In the U.S., scams where you sent the money yourself are largely left to each bank's policy.", "A wrong payment is different: your bank can ask the other bank to return it, but the recipient has to agree. Treat an instant payment like handing over cash and check the name before you confirm."],
+    rel: ["ipwhat", "chargeback", "zelle"] },
+  { id: "ipcards", art: "ip", q: "Will instant payments replace cards?",
+    k: ["replace cards", "instead of cards", "end of cards", "future of cards", "cards vs instant", "instant vs cards"],
+    a: ["Not soon in the U.S. Instant payments are cheaper for shops, pay them immediately and have no card number to steal, and in India and Brazil many small shops accept only a QR code.", "But cards still offer credit, rewards, chargebacks when something goes wrong, and acceptance almost everywhere abroad. The likely future is a mix: cards for credit, online shopping and travel, instant payments for paying people, bills and payroll."],
+    rel: ["ipadopt", "chargeback", "fees"] },
+
   // ---- About ----
   { id: "about", art: "about", q: "Who writes Payments, Decoded?",
     k: ["who are you", "who wrote", "author", "ankit", "about", "who is this"],
@@ -491,7 +514,7 @@ const KB = [
     rel: ["fbo", "token", "funding"] },
   { id: "topics", art: "about", q: "What can I ask you?",
     k: ["help", "what can you do", "what can i ask", "topics", "hello", "hi", "hey", "articles", "list"],
-    a: ["I answer from six articles: Payments 101 (cards, checks, ACH, wires, RTP and FedNow, Zelle, SWIFT), Cards, End to End (who's involved, authorization to funding, fees, 3-D Secure, chargebacks), Credit, Debit and Prepaid (whose money it is, pooled accounts, Synapse, funding models), Tap to Pay (wallets and tokens) ISO 8583 vs. ISO 20022 (the two languages of payment messages) and Why Does Sending Money Abroad Still Take Days? (correspondent banks, fees, SWIFT and transfer apps).", "There are also four interactive tools on this page: Follow the Money, the Token Explorer, the Message Decoder and the Cross-Border Tracker. Try one of the questions below, or type your own."],
+    a: ["I answer from seven articles: Payments 101 (cards, checks, ACH, wires, RTP and FedNow, Zelle, SWIFT), Cards, End to End (who's involved, authorization to funding, fees, 3-D Secure, chargebacks), Credit, Debit and Prepaid (whose money it is, pooled accounts, Synapse, funding models), Tap to Pay (wallets and tokens) ISO 8583 vs. ISO 20022 (the two languages of payment messages) Why Does Sending Money Abroad Still Take Days? (correspondent banks, fees, SWIFT and transfer apps) and Instant Payments (FedNow, RTP, UPI and Pix, why adoption differs, scams, and whether instant payments will replace cards).", "There are also four interactive tools on this page: Follow the Money, the Token Explorer, the Message Decoder and the Cross-Border Tracker. Try one of the questions below, or type your own."],
     rel: ["blocks", "lifecycle", "tools"] }
 ];
 
