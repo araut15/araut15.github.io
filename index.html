@@ -248,6 +248,7 @@ const ART = {
   isoart: "ISO 8583 vs. ISO 20022",
   xb: "Why Does Sending Money Abroad Still Take Days?",
   ip: "Instant Payments: Why Can India Pay in Seconds When the U.S. Still Waits?",
+  abc: "B2B, P2P, A2A: Decoding the Payments Alphabet",
   about: "About this site"
 };
 const TOOLS = {
@@ -503,6 +504,20 @@ const KB = [
     a: ["Not soon in the U.S. Instant payments are cheaper for shops, pay them immediately and have no card number to steal, and in India and Brazil many small shops accept only a QR code.", "But cards still offer credit, rewards, chargebacks when something goes wrong, and acceptance almost everywhere abroad. The likely future is a mix: cards for credit, online shopping and travel, instant payments for paying people, bills and payroll."],
     rel: ["ipadopt", "chargeback", "fees"] },
 
+  // ---- Payments alphabet ----
+  { id: "abcletters", art: "abc", q: "What do B2B, P2P, B2C and C2B mean?",
+    k: ["b2b", "b2c", "c2b", "p2m", "g2p", "b2g", "c2g", "b2b2c", "c2c", "acronyms", "alphabet", "letters"],
+    a: ["Each label is read from → to: B is a business, C a consumer, P a person, G a government and M a merchant. So P2P is person to person (splitting dinner), C2B is consumer to business (paying a bill), P2M is a person paying at a shop, B2C is a business paying a person (payroll, refunds), B2B is one business paying another, and G2P is the government paying a person (benefits, tax refunds).", "B2B is a small share of the number of payments but the largest share of their value, and still slow and manual in many places."],
+    rel: ["abca2a", "abcpbb", "pushpull"] },
+  { id: "abca2a", art: "abc", q: "What is A2A, and is it the same as P2P?",
+    k: ["a2a", "account to account", "account-to-account", "same as p2p", "bank to bank"],
+    a: ["No. P2P says who is paying whom; A2A says how the money moves: straight from one bank account to another, with no card in the middle. ACH, wires and instant systems like FedNow, RTP, UPI and Pix are all A2A.", "So a payment can be both: sending a friend money through Zelle is P2P and A2A. Paying them on Venmo with a debit card is P2P but card-funded."],
+    rel: ["abcletters", "abcpbb", "instant"] },
+  { id: "abcpbb", art: "abc", q: "What is Pay by Bank, and what is open banking?",
+    k: ["pay by bank", "open banking", "pisp", "aisp", "1033", "section 1033", "vrp", "variable recurring"],
+    a: ["Pay by Bank is A2A at an online checkout: you pay straight from your bank account instead of entering card details. It usually runs on open banking, rules that let licensed apps, with your permission, see your account data or start a payment.", "The UK is furthest along. In the U.S., the CFPB's Section 1033 open banking rule is being rewritten, but retailers are moving anyway: Walmart launched real-time Pay by Bank in December 2026."],
+    rel: ["abca2a", "pushpull", "ipcards"] },
+
   // ---- About ----
   { id: "about", art: "about", q: "Who writes Payments, Decoded?",
     k: ["who are you", "who wrote", "author", "ankit", "about", "who is this"],
@@ -514,7 +529,7 @@ const KB = [
     rel: ["fbo", "token", "funding"] },
   { id: "topics", art: "about", q: "What can I ask you?",
     k: ["help", "what can you do", "what can i ask", "topics", "hello", "hi", "hey", "articles", "list"],
-    a: ["I answer from seven articles: Payments 101 (cards, checks, ACH, wires, RTP and FedNow, Zelle, SWIFT), Cards, End to End (who's involved, authorization to funding, fees, 3-D Secure, chargebacks), Credit, Debit and Prepaid (whose money it is, pooled accounts, Synapse, funding models), Tap to Pay (wallets and tokens) ISO 8583 vs. ISO 20022 (the two languages of payment messages) Why Does Sending Money Abroad Still Take Days? (correspondent banks, fees, SWIFT and transfer apps) and Instant Payments (FedNow, RTP, UPI and Pix, why adoption differs, scams, and whether instant payments will replace cards).", "There are also four interactive tools on this page: Follow the Money, the Token Explorer, the Message Decoder and the Cross-Border Tracker. Try one of the questions below, or type your own."],
+    a: ["I answer from eight articles: Payments 101 (cards, checks, ACH, wires, RTP and FedNow, Zelle, SWIFT), Cards, End to End (who's involved, authorization to funding, fees, 3-D Secure, chargebacks), Credit, Debit and Prepaid (whose money it is, pooled accounts, Synapse, funding models), Tap to Pay (wallets and tokens) ISO 8583 vs. ISO 20022 (the two languages of payment messages) Why Does Sending Money Abroad Still Take Days? (correspondent banks, fees, SWIFT and transfer apps) Instant Payments (FedNow, RTP, UPI and Pix, why adoption differs, scams, and whether instant payments will replace cards) and Decoding the Payments Alphabet (B2B, P2P, A2A, pay by bank and open banking).", "There are also four interactive tools on this page: Follow the Money, the Token Explorer, the Message Decoder and the Cross-Border Tracker. Try one of the questions below, or type your own."],
     rel: ["blocks", "lifecycle", "tools"] }
 ];
 
